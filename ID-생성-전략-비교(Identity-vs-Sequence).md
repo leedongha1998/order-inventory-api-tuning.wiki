@@ -26,7 +26,8 @@ Sequence의 경우 allocationSize와 batch_size 설정에 따라 다음과 같�
 1. ID 미리 할당 (allocationSize 설정) -> 첫 요청 시 ```select nextval('orders_seq')``` 를 통해 설정값 반환 후 Hibernate 메모리에 캐시
 2. 배치 Insert(yml의 batch_size 설정 값) -> 설정 값만큼 엔티티가 누적되면 커넥션 획득, id 값들이 미리 캐시되어 있기에 배치 처리 가능
 
-### flush 시 sql 실행 방식 차
+### flush 시 sql 실행 방식 차이
+
 ```java 
 // Identity
   @Transactional
