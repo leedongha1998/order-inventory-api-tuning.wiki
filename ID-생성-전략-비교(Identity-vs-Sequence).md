@@ -23,8 +23,11 @@ Identity의 경우 각 INSERT마다 아래 과정을 반복
 
 ### Sequence
 Sequence의 경우 allocationSize와 batch_size 설정에 따라 다음과 같이 동작합니다.
-1. ID 미리 할당 (allocationSize 설정) -> 첫 요청 시 ```select nextval('orders_seq')``` 를 통해 설정값 반환 후 Hibernate 메모리에 캐시
-2. 배치 Insert(yml의 batch_size 설정 값) -> 설정 값만큼 엔티티가 누적되면 커넥션 획득, id 값들이 미리 캐시되어 있기에 배치 처리 가능
+1. 필요 시점에만 `nextval('orders_seq')` 1회 호출 → `allocationSize=N` 만큼 **ID 블록 선할당**, 블록 소진되면 다시 1회 호출하여 다음 블록 확보.
+2. `persist/save` 시 선할당된 ID를 **즉시 할당**. 아직 DB 왕복하지 않는다.
+3. 동일 SQL은 영속성 컨텍스트에 누적.
+4. flush 시점에 커넥션을 잡고 배치 INSERT 전송.
+5. 커밋 전 마지막 flush 수행.
 
 ### flush 시 sql 실행 방식 차이
 
